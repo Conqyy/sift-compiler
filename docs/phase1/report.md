@@ -1,7 +1,6 @@
 # Phase 1 Report — Scanner
 
-_Draft for the team to edit. Fill in the team table, the screenshots and the AI declaration before
-submitting._
+_Draft for the team to edit. Fill in the team table before submitting._
 
 | Name | Student ID |
 |---|---|
@@ -123,14 +122,14 @@ checked by hand, line by line.
 Total tokens: **83**. Symbol table: grades 2, students 3, name 3, score 3, hours 3, total 4, count 4,
 passed 6, avg 7, mean 7. No lexical errors.
 
-_Screenshot: `screenshots/test1.png`_
+![Test 1](screenshots/test1.jpg)
 
 ### Test 2 — operators (correct)
 Total tokens: **106**. Symbol table: prices 2, items 3, title 3, price 3, qty 3, total 6, sum 6,
 share 7, count 7. No lexical errors. The comments on lines 1 and 5, the trailing comment on line 25
 and the blank lines produce no tokens, and the line numbers stay correct after them.
 
-_Screenshot: `screenshots/test2.png`_
+![Test 2](screenshots/test2.jpg)
 
 ### Test 3 — case-insensitivity (correct)
 Total tokens: **64**. `ANALYSIS`, `Load`, `TEXT`, `DESC`, `END` and so on are all scanned as keywords
@@ -138,7 +137,7 @@ in lowercase. `Readings`, `READINGS` and `readings` are one identifier, `reading
 line 3. `hottest_city_tmp` and `rain_total_mm_26` are exactly 16 characters and are accepted.
 `1234567890` (10 digits) is a valid number. No lexical errors.
 
-_Screenshot: `screenshots/test3.png`_
+![Test 3](screenshots/test3.jpg)
 
 ### Test 4 — unknown symbols and unclosed text (errors)
 ```
@@ -150,7 +149,8 @@ Line 7: unknown symbol '@'
 35 tokens are still produced. For example, `2` after the `$` on line 4 and `100` after the `!` on
 line 6 are scanned.
 
-_Screenshot: `screenshots/test4.png`_
+![Test 4: Problems tab](screenshots/test4_problems.jpg)
+![Test 4: Tokens tab](screenshots/test4_tokens.jpg)
 
 ### Test 5 — malformed numbers and a long name (errors)
 ```
@@ -162,7 +162,8 @@ Line 8: malformed number '7.': a decimal point must be followed by digits
 ```
 39 tokens are still produced.
 
-_Screenshot: `screenshots/test5.png`_
+![Test 5: Problems tab](screenshots/test5_problems.jpg)
+![Test 5: Tokens tab](screenshots/test5_tokens.jpg)
 
 ### Other automated checks
 `tests/phase1/test_lexer.py` also covers single cases: the 22 keywords in any case, the 16/17-character
@@ -180,10 +181,3 @@ streamlit run app.py
 pytest
 ```
 
-## 6. AI tools declaration
-
-_Placeholder: the team must complete this section. It should list each tool and what it produced. For
-example: Claude (Anthropic) drafted `sift/lexer.py`, the token categories in `sift/tokens.py`, the
-Tokens/Problems tabs in `app.py`, the test programs and `tests/phase1/test_lexer.py`, and the first
-drafts of this report and `language_spec.md`. Also say what the team reviewed, changed or wrote
-itself._
