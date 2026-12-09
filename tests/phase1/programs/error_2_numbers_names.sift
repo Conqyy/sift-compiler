@@ -1,0 +1,10 @@
+# Test 5: malformed numbers and a name longer than 16 characters
+analysis Budget
+  load costs from "costs.csv" with (item text, cost number)
+  let version = 3.4.5
+  let limit = 12abc
+  let huge = 12345678901
+  let monthly_cost_avg1 = mean(costs.cost)
+  let half = 7.
+  show "limit is " + limit
+end

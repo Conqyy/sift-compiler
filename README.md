@@ -36,6 +36,12 @@ Run the window:
 streamlit run app.py
 ```
 
+Scan a program from the command line (token count, token list, symbol table, lexical errors):
+
+```bash
+python -m sift.lexer examples/sample.sift
+```
+
 Run the tests:
 
 ```bash
@@ -70,11 +76,11 @@ packages in `requirements.txt`.
 ## Phase checklist
 
 ### Phase 1
-- [ ] Language specification
-- [ ] Scanner
-- [ ] First window
-- [ ] 5 tests
-- [ ] Report
+- [ ] Language specification (draft: [`docs/phase1/language_spec.md`](docs/phase1/language_spec.md))
+- [x] Scanner
+- [x] First window
+- [x] 5 tests (programs in `tests/phase1/programs/`, pytest, screenshots in `docs/phase1/screenshots/`)
+- [ ] Report (draft: [`docs/phase1/report.md`](docs/phase1/report.md))
 
 ### Phase 2
 - [ ] FIRST/FOLLOW sets
@@ -114,11 +120,3 @@ docs/        phase reports
 | _Member 3_ | _ID_ |
 | _Member 4 (optional)_ | _ID_ |
 
-## AI tools declaration
-
-_The course requires declaring all use of AI tools. List each tool, what it was
-used for, and which files or report sections it affected._
-
-- _Tool:_ …
-- _Used for:_ …
-- _Affected files / sections:_ …

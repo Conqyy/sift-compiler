@@ -59,6 +59,29 @@ class TokenType(Enum):
     # End of input
     EOF = "$"
 
+    @property
+    def category(self) -> str:
+        """Display type used in the Phase 1 token list (PDF 3.2)."""
+        return _CATEGORY.get(self, "KEYWORD")
+
+
+_CATEGORY: dict[TokenType, str] = {
+    TokenType.ID: "IDENTIFIER",
+    TokenType.NUMLIT: "NUMBER",
+    TokenType.STRLIT: "TEXT",
+    TokenType.ASSIGN: "OPERATOR",
+    TokenType.RELOP: "OPERATOR",
+    TokenType.PLUS: "OPERATOR",
+    TokenType.MINUS: "OPERATOR",
+    TokenType.STAR: "OPERATOR",
+    TokenType.SLASH: "OPERATOR",
+    TokenType.LPAREN: "DELIMITER",
+    TokenType.RPAREN: "DELIMITER",
+    TokenType.COMMA: "DELIMITER",
+    TokenType.DOT: "DELIMITER",
+    TokenType.EOF: "EOF",
+}
+
 
 @dataclass(frozen=True)
 class Token:
@@ -69,7 +92,8 @@ class Token:
     line: int
 
     def __str__(self) -> str:
-        return f"<{self.type.name}, {self.lexeme!r}, line {self.line}>"
+        """PDF format: <TYPE, line, lexeme>, e.g. <KEYWORD, 3, load>."""
+        return f"<{self.type.category}, {self.line}, {self.lexeme}>"
 
 
 # Reserved word (lowercase) -> its token type.

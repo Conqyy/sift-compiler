@@ -5,7 +5,10 @@ Run with:  streamlit run app.py
 
 from pathlib import Path
 
+import pandas as pd
 import streamlit as st
+
+from sift.lexer import scan, visible_tokens
 
 ROOT = Path(__file__).parent
 SAMPLE = (ROOT / "examples" / "sample.sift").read_text(encoding="utf-8")
@@ -14,15 +17,62 @@ st.set_page_config(page_title="Sift compiler", layout="wide")
 st.title("Sift compiler")
 
 source = st.text_area("Sift program", value=SAMPLE, height=380)
-csv_file = st.file_uploader("CSV data file", type=["csv"])
-run = st.button("Run", type="primary")
+csv_file = st.file_uploader("CSV data file", type=["csv"])  # used from Phase 3
 
-# TODO(phase 1-3): on Run, call lexer.scan -> parser.parse -> checker.check ->
-#   codegen.generate -> exec, stopping at the first phase that reports errors.
+if st.button("Run", type="primary"):
+    # Phase 1: scanner only.
+    # TODO(phase 2-3): parser.parse -> checker.check -> codegen.generate -> exec,
+    #   stopping at the first phase that reports errors.
+    st.session_state["scan"] = scan(source)
+
+result = st.session_state.get("scan")
 
 tokens_tab, parse_tab, problems_tab, code_tab = st.tabs(
     ["Tokens", "Parse", "Problems", "Python code"]
 )
-for tab in (tokens_tab, parse_tab, problems_tab, code_tab):
-    with tab:
-        st.info("Not implemented yet")
+
+with tokens_tab:
+    if result is None:
+        st.info("Press Run to scan the program")
+    else:
+        tokens, symbols, errors = result
+        shown = visible_tokens(tokens)
+        st.metric("Total tokens", len(shown))
+        st.dataframe(
+            pd.DataFrame(
+                {
+                    "#": range(1, len(shown) + 1),
+                    "Type": [t.type.category for t in shown],
+                    "Line": [t.line for t in shown],
+                    "Lexeme": [t.lexeme for t in shown],
+                }
+            ),
+            hide_index=True,
+            width="stretch",
+        )
+        st.subheader("Symbol table")
+        st.dataframe(
+            pd.DataFrame(
+                {"Identifier": list(symbols), "First line": list(symbols.values())}
+            ),
+            hide_index=True,
+        )
+        with st.expander("Token list as text"):
+            st.code("\n".join(str(t) for t in shown), language=None)
+
+with parse_tab:
+    st.info("Not implemented yet")
+
+with problems_tab:
+    if result is None:
+        st.info("Press Run to scan the program")
+    else:
+        errors = result[2]
+        if errors:
+            for err in errors:
+                st.error(str(err))
+        else:
+            st.success("No lexical errors")
+
+with code_tab:
+    st.info("Not implemented yet")
