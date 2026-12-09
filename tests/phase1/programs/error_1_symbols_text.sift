@@ -1,0 +1,9 @@
+# Test 4: unknown symbols and text with no closing quote
+analysis Shop
+  load sales from "sales.csv" with (city text, amount number)
+  let fee = 5 $ 2
+  let tag = "summer sale
+  keep sales where amount ! 100
+  let rate = amount @ 3
+  show "done scanning"
+end

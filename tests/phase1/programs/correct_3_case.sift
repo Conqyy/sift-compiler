@@ -1,0 +1,11 @@
+# Test 3: case-insensitive keywords, 16-character names, underscores
+ANALYSIS Weather_2026
+  Load Readings From "weather.csv" With (City TEXT, Temp_C NUMBER, Rain_mm Number)
+  LET hottest_city_tmp = MAX(readings.temp_c)
+  let rain_total_mm_26 = Sum(READINGS.Rain_mm)
+  let big_number = 1234567890
+  Keep readings Where Temp_C > 30.5
+  SHOW "Hot days: " + COUNT(Readings)
+  Sort READINGS By Temp_C DESC
+  Plot Bar readings rain_mm BY city
+END

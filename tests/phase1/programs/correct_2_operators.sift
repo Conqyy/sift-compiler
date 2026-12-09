@@ -1,0 +1,26 @@
+# Test 2: every operator and delimiter, decimals, comments, blank lines
+analysis Prices
+  load items from "items.csv" with (title text, price number, qty number)
+
+  # arithmetic: + - * / and brackets
+  let total = sum(items.price) * 1.15 - 2.5
+  let share = (total + 10) / count(items)
+  share = share - 0.75
+
+  keep items where qty != 0
+  keep items where price <= 99.99
+  if share < 50 then
+    show "Cheap: " + share
+  done
+  if total > 1000 then
+    show "Big week"
+  done
+  if total >= 500 then
+    show "Good week"
+  done
+  if total == 0 then
+    show "Nothing sold"
+  done
+  sort items by price asc
+  plot line items price by title   # line chart
+end

@@ -1,0 +1,18 @@
+# Who passed, and how hard did they study?
+analysis Grades
+  load students from "students.csv" with (name text, score number, hours number)
+  let total = count(students)
+  keep students where score >= 60
+  let passed = count(students)
+  let avg = mean(students.score)
+  show "Passed: " + passed + " of " + total
+  show "Average score of passing students: " + avg
+  if avg > 80 then
+    show "Great class!"
+  otherwise
+    show "Room to improve."
+  done
+  sort students by score desc
+  show students
+  plot bar students score by name
+end
