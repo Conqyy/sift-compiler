@@ -76,11 +76,11 @@ packages in `requirements.txt`.
 ## Phase checklist
 
 ### Phase 1
-- [ ] Language specification (draft: [`docs/phase1/language_spec.md`](docs/phase1/language_spec.md))
+- [x] Language specification (team report, Section 3; first draft in [`docs/phase1/language_spec.md`](docs/phase1/language_spec.md))
 - [x] Scanner
 - [x] First window
 - [x] 5 tests (programs in `tests/phase1/programs/`, pytest, screenshots in `docs/phase1/screenshots/`)
-- [ ] Report (draft: [`docs/phase1/report.md`](docs/phase1/report.md))
+- [x] Report (team report, Section 4 and Appendix A; DFA in [`docs/phase1/dfa_identifiers_numbers.png`](docs/phase1/dfa_identifiers_numbers.png))
 
 ### Phase 2
 - [ ] FIRST/FOLLOW sets
@@ -115,8 +115,9 @@ docs/        phase reports
 
 | Name | Student ID |
 |---|---|
-| _Member 1_ | _ID_ |
-| _Member 2_ | _ID_ |
-| _Member 3_ | _ID_ |
-| _Member 4 (optional)_ | _ID_ |
+| KHalid Abdulaziz Saleh Alluhaydan (leader) | 445009926 |
+| Yousef Essam Alnahdi | 445018480 |
+| Mohammad Refaat Hafiz | 445018505 |
+
+CS445 Compilers, Section 175, Imam Mohammad Ibn Saud Islamic University.
 
