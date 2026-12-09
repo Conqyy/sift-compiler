@@ -194,6 +194,12 @@ def test_line_numbers_across_blank_lines_and_comments():
     assert [(t.lexeme, t.line) for t in tokens] == [("analysis", 3), ("a", 3), ("end", 6), ("$", 7)]
 
 
+def test_windows_line_endings():
+    tokens, _, errors = scan('analysis A\r\n  show "open\r\nend\r\n')
+    assert str(errors[0]) == 'Line 2: text has no closing quote: "open'
+    assert [(t.lexeme, t.line) for t in tokens][-2:] == [("end", 3), ("$", 4)]
+
+
 def test_eof_is_last_and_not_counted():
     tokens, _, _ = scan("show 1")
     assert tokens[-1].type is T.EOF

@@ -38,8 +38,8 @@ class listed first. The order is:
 |---|---|---|---|
 | 1 | WHITESPACE | `[ \t\r\n]+` | nothing (line breaks counted) |
 | 2 | COMMENT | `#[^\n]*` | nothing |
-| 3 | TEXT | `"[^"\n]*"` | TEXT token |
-| 4 | UNCLOSED_TEXT | `"[^"\n]*` | error: text with no closing quote |
+| 3 | TEXT | `"[^"\r\n]*"` | TEXT token |
+| 4 | UNCLOSED_TEXT | `"[^"\r\n]*` | error: text with no closing quote |
 | 5 | NUMBER | `[0-9]{1,10}(\.[0-9]+)?` | NUMBER token |
 | 6 | BAD_NUMBER | `[0-9][A-Za-z0-9_.]*` | error: malformed number |
 | 7 | IDENTIFIER | `[A-Za-z][A-Za-z0-9_]*` | KEYWORD or IDENTIFIER token |

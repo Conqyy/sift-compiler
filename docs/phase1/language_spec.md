@@ -62,7 +62,7 @@ match**, and a tie goes to the class listed first.
 | Identifier | A letter, then letters, digits or `_`; at most 16 characters; stored in lowercase | `[A-Za-z][A-Za-z0-9_]*` |
 | Keyword | An identifier that is one of the 22 reserved words (checked after matching an identifier) | same as identifier |
 | Number | 1–10 digits with an optional decimal part (`60`, `78.4`) | `[0-9]{1,10}(\.[0-9]+)?` |
-| Text | Characters in double quotes on one line (`"students.csv"`) | `"[^"\n]*"` |
+| Text | Characters in double quotes on one line (`"students.csv"`) | `"[^"\r\n]*"` |
 | Operator | `= + - * / == != < > <= >=` | `==\|!=\|<=\|>=\|[=+\-*/<>]` |
 | Delimiter | `( ) , .` | `[(),.]` |
 | Comment | `#` to the end of the line, skipped | `#[^\n]*` |
@@ -73,7 +73,7 @@ Lexical errors (each reported with its line number; scanning continues afterward
 | Error | Example | Detected by |
 |---|---|---|
 | Unknown symbol | `$`, `@`, a lone `!` | no class matches |
-| Text with no closing quote | `"summer sale` | `"[^"\n]*` is the longest match |
+| Text with no closing quote | `"summer sale` | `"[^"\r\n]*` is the longest match |
 | Malformed number | `3.4.5`, `12abc`, `7.`, `12345678901` | `[0-9][A-Za-z0-9_.]*` is longer than any valid number |
 | Name longer than 16 characters | `monthly_cost_avg1` | length check after an identifier match |
 

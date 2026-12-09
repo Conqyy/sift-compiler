@@ -27,8 +27,8 @@ MAX_NAME_LENGTH = 16
 TOKEN_CLASSES: list[tuple[str, re.Pattern[str]]] = [
     ("WHITESPACE", re.compile(r"[ \t\r\n]+")),
     ("COMMENT", re.compile(r"#[^\n]*")),
-    ("TEXT", re.compile(r'"[^"\n]*"')),
-    ("UNCLOSED_TEXT", re.compile(r'"[^"\n]*')),  # error class
+    ("TEXT", re.compile(r'"[^"\r\n]*"')),
+    ("UNCLOSED_TEXT", re.compile(r'"[^"\r\n]*')),  # error class
     ("NUMBER", re.compile(r"[0-9]{1,10}(\.[0-9]+)?")),
     ("BAD_NUMBER", re.compile(r"[0-9][A-Za-z0-9_.]*")),  # error class
     ("IDENTIFIER", re.compile(r"[A-Za-z][A-Za-z0-9_]*")),
