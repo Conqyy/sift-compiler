@@ -1,0 +1,7 @@
+analysis Oops
+  load sales from "sales.csv" with (city text, amount number)
+  let avg = mean(sales.city)
+  keep sales where price > 100
+  show totl
+  sort sales by date asc
+end
