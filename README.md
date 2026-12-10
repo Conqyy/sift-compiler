@@ -42,6 +42,20 @@ Scan a program from the command line (token count, token list, symbol table, lex
 python -m sift.lexer examples/sample.sift
 ```
 
+Parse a program (trace, then "Parsing successful" and the parse tree, or the first syntax error):
+
+```bash
+python -m sift.parser examples/sample.sift
+```
+
+Rebuild the Phase 2 tables and their documents (`docs/phase2/`):
+
+```bash
+python -m sift.first_follow   # FIRST/FOLLOW sets
+python -m sift.lr0_expr       # expression LR(0) automaton, step by step, and its diagram
+python -m sift.slr_table      # full SLR(1) table (checks 83 states, 0 conflicts)
+```
+
 Run the tests:
 
 ```bash
@@ -62,7 +76,10 @@ A run stops at the first phase that reports errors; the Problems tab shows them.
 | `sift/tokens.py` | 1 | `TokenType`, `Token`, `KEYWORDS` |
 | `sift/lexer.py` | 1 | `scan(source) -> (tokens, symbol_table, errors)` |
 | `sift/grammar.py` | 2 | the 35 numbered productions, `TERMINALS`, `NONTERMINALS` |
-| `sift/slr_table.py` | 2 | FIRST/FOLLOW, LR(0) item sets, ACTION/GOTO |
+| `sift/first_follow.py` | 2 | FIRST and FOLLOW sets |
+| `sift/slr_table.py` | 2 | LR(0) closure/goto/collection, ACTION/GOTO generator |
+| `sift/slr_table_data.py` | 2 | the generated table the parser loads |
+| `sift/lr0_expr.py` | 2 | the expression automaton, step by step |
 | `sift/parser.py` | 2 | shift-reduce driver `-> (tree, trace, error)` |
 | `sift/checker.py` | 3 | scopes and type rules |
 | `sift/codegen.py` | 3 | tree → Python (pandas/matplotlib) |
@@ -83,12 +100,12 @@ packages in `requirements.txt`.
 - [x] Report (team report, Section 4 and Appendix A; DFA in [`docs/phase1/dfa_identifiers_numbers.png`](docs/phase1/dfa_identifiers_numbers.png))
 
 ### Phase 2
-- [ ] FIRST/FOLLOW sets
-- [ ] Hand-built expression automaton
-- [ ] ACTION/GOTO table
-- [ ] Driver with trace and tree
-- [ ] Syntax errors
-- [ ] 5 tests
+- [x] FIRST/FOLLOW sets
+- [x] Hand-built expression automaton
+- [x] ACTION/GOTO table
+- [x] Driver with trace and tree
+- [x] Syntax errors
+- [x] 5 tests
 - [ ] Report
 
 ### Phase 3
