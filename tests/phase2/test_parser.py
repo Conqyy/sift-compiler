@@ -152,7 +152,7 @@ def test_tiny_program_trace_and_precedence():
 def test_input_column_is_cut_with_ellipsis():
     _, trace, _ = run("correct_1_sample.sift")
     assert trace[0].input.endswith("… $")
-    assert trace[0].input.startswith("ANALYSIS ID LOAD ID FROM STRLIT WITH (")
+    assert trace[0].input == "ANALYSIS ID LOAD ID FROM STRLIT … $"
 
 
 def test_sample_tree_root_and_nodes():

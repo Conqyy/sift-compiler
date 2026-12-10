@@ -30,7 +30,7 @@ from .grammar import END_MARKER, PRODUCTIONS, TERMINAL_ORDER, display, productio
 from .slr_table_data import ACTION, GOTO
 from .tokens import Token, TokenType
 
-INPUT_SHOWN = 8  # terminals shown in the trace's Input column before "…"
+INPUT_SHOWN = 6  # terminals shown in the trace's Input column before "…"
 
 
 @dataclass

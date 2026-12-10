@@ -82,6 +82,12 @@ with parse_tab:
             hide_index=True,
             width="stretch",
             height=300,
+            column_config={
+                "Step": st.column_config.NumberColumn(width=45),
+                "Stack": st.column_config.TextColumn(width=330),
+                "Input": st.column_config.TextColumn(width=280),
+                "Action": st.column_config.TextColumn(width=270),
+            },
         )
         if syntax_error:
             st.error(syntax_error)
