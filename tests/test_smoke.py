@@ -13,7 +13,7 @@ MODULES = [
     "sift.tokens",
     "sift.lexer",
     "sift.grammar",
-    "sift.slr_table",
+    "sift.slr_table", "sift.slr_table_data", "sift.first_follow", "sift.lr0_expr",
     "sift.parser",
     "sift.checker",
     "sift.codegen",

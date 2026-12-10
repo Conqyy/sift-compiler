@@ -1,0 +1,32 @@
+# Phase 2 test 2: every statement and every production
+analysis Shop
+  load items from "items.csv" with (title text, price number, qty number, city text)
+  let a = 4
+  let b = 6
+  let c = 3
+  let mix = (a + b) * c / 2 - 1
+  mix = mix + 1
+  let avg = mean(items.price)
+  let total = sum(items.qty)
+  let low = min(items.price)
+  let high = max(items.price)
+  let n = count(items)
+  let label = "Items: " + n
+  keep items where price >= low
+  sort items by price asc
+  sort items by qty desc
+  show label
+  show items
+  if total > 100 then
+    if avg < 50 then
+      show "Busy and cheap"
+    otherwise
+      show "Busy"
+    done
+  otherwise
+  done
+  if n == 0 then
+  done
+  plot bar items qty by title
+  plot line items price by city
+end

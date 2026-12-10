@@ -1,0 +1,12 @@
+# Phase 2 test 3: smallest shapes and edge cases
+analysis Edges
+  show ((((7))))
+  show 1 - 2 - 3
+  show 8 / 4 / 2
+  show "a" + "b"
+  let x = 1
+  x = x * 2
+  if (1 + 2) * 3 != 9 then
+  otherwise
+  done
+end

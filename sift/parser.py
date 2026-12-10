@@ -211,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     tokens, _, lex_errors = scan(Path(args[0]).read_text(encoding="utf-8"))
     if lex_errors:
-        print("Lexical errors (the parser did not run):")
+        print("Lexical errors, so the parser did not run:")
         for err in lex_errors:
             print(f"  {err}")
         return 1
