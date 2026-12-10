@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from sift.lexer import scan, visible_tokens
+from sift.parser import parse, tree_text
 
 ROOT = Path(__file__).parent
 SAMPLE = (ROOT / "examples" / "sample.sift").read_text(encoding="utf-8")
@@ -20,12 +21,14 @@ source = st.text_area("Sift program", value=SAMPLE, height=380)
 csv_file = st.file_uploader("CSV data file", type=["csv"])  # used from Phase 3
 
 if st.button("Run", type="primary"):
-    # Phase 1: scanner only.
-    # TODO(phase 2-3): parser.parse -> checker.check -> codegen.generate -> exec,
-    #   stopping at the first phase that reports errors.
-    st.session_state["scan"] = scan(source)
+    # Scanner -> parser, stopping at the first phase that reports errors.
+    # TODO(phase 3): checker.check -> codegen.generate -> exec.
+    scanned = scan(source)
+    st.session_state["scan"] = scanned
+    st.session_state["parse"] = None if scanned[2] else parse(scanned[0])
 
 result = st.session_state.get("scan")
+parsed = st.session_state.get("parse")
 
 tokens_tab, parse_tab, problems_tab, code_tab = st.tabs(
     ["Tokens", "Parse", "Problems", "Python code"]
@@ -61,7 +64,31 @@ with tokens_tab:
             st.code("\n".join(str(t) for t in shown), language=None)
 
 with parse_tab:
-    st.info("Not implemented yet")
+    if result is None:
+        st.info("Press Run to parse the program")
+    elif parsed is None:
+        st.info("The parser did not run because the scanner found errors (see Problems)")
+    else:
+        tree, trace, syntax_error = parsed
+        st.dataframe(
+            pd.DataFrame(
+                {
+                    "Step": [r.step for r in trace],
+                    "Stack": [r.stack for r in trace],
+                    "Input": [r.input for r in trace],
+                    "Action": [r.action for r in trace],
+                }
+            ),
+            hide_index=True,
+            width="stretch",
+            height=300,
+        )
+        if syntax_error:
+            st.error(syntax_error)
+        else:
+            st.success("Parsing successful")
+            st.subheader("Parse tree")
+            st.code(tree_text(tree), language=None)
 
 with problems_tab:
     if result is None:
@@ -73,6 +100,10 @@ with problems_tab:
                 st.error(str(err))
         else:
             st.success("No lexical errors")
+            if parsed[2]:
+                st.error(parsed[2])
+            else:
+                st.success("No syntax errors")
 
 with code_tab:
     st.info("Not implemented yet")
