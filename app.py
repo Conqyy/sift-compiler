@@ -106,7 +106,9 @@ with problems_tab:
                 st.error(str(err))
         else:
             st.success("No lexical errors")
-            if parsed[2]:
+            if parsed is None:
+                st.info("Press Run to parse the program")
+            elif parsed[2]:
                 st.error(parsed[2])
             else:
                 st.success("No syntax errors")
