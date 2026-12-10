@@ -2,17 +2,21 @@
 
 ``PRODUCTIONS[i]`` is production number ``i`` as written in the language
 specification. Each entry is ``(lhs, rhs)`` where ``rhs`` is a tuple of grammar
-symbols; an epsilon production has an empty tuple. Terminals are written with
-their ``TokenType`` names (``"LPAREN"``, ``"PLUS"``, ...), so a token's
-``type.name`` can be looked up directly in the ACTION table.
+symbols; an epsilon production has an empty tuple.
+
+Terminal mapping (lexer -> grammar): every terminal is written with the name of
+its ``TokenType`` (``"LOAD"``, ``"ID"``, ``"LPAREN"``, ``"PLUS"``, ...), so a
+token's ``type.name`` is its grammar terminal. The one exception is the
+lexer's end-of-input token ``TokenType.EOF``, which is the end marker ``"$"``.
+``terminal_of`` is the only place that mapping is made.
 """
 
 from __future__ import annotations
 
-from .tokens import TokenType
+from .tokens import Token, TokenType
 
 START = "S'"
-END_MARKER = TokenType.EOF.name  # "$" in FOLLOW sets and the ACTION table
+END_MARKER = "$"  # in FOLLOW sets and the ACTION table
 
 PRODUCTIONS: list[tuple[str, tuple[str, ...]]] = [
     # 0
@@ -67,8 +71,27 @@ PRODUCTIONS: list[tuple[str, tuple[str, ...]]] = [
 
 NONTERMINALS: frozenset[str] = frozenset(lhs for lhs, _ in PRODUCTIONS)
 
-# Every TokenType is a terminal, including EOF ("$").
-TERMINALS: frozenset[str] = frozenset(t.name for t in TokenType)
+# Fixed column orders for tables, FIRST/FOLLOW listings and error messages.
+TERMINAL_ORDER: list[str] = [t.name for t in TokenType if t is not TokenType.EOF] + [END_MARKER]
+NONTERMINAL_ORDER: list[str] = list(dict.fromkeys(lhs for lhs, _ in PRODUCTIONS[1:]))
+
+TERMINALS: frozenset[str] = frozenset(TERMINAL_ORDER)
+
+# How a terminal is written in tables, traces and productions.
+_SYMBOL_TEXT = {
+    "ASSIGN": "=", "PLUS": "+", "MINUS": "-", "STAR": "*", "SLASH": "/",
+    "LPAREN": "(", "RPAREN": ")", "COMMA": ",", "DOT": ".",
+}
+
+
+def terminal_of(token: Token) -> str:
+    """The grammar terminal for a lexer token (the only lexer->grammar mapping)."""
+    return END_MARKER if token.type is TokenType.EOF else token.type.name
+
+
+def display(symbol: str) -> str:
+    """``'LPAREN'`` -> ``'('``; keywords, ID, RELOP and non-terminals unchanged."""
+    return _SYMBOL_TEXT.get(symbol, symbol)
 
 
 def productions_for(nonterminal: str) -> list[int]:
@@ -76,8 +99,13 @@ def productions_for(nonterminal: str) -> list[int]:
     return [i for i, (lhs, _) in enumerate(PRODUCTIONS) if lhs == nonterminal]
 
 
-def format_production(index: int) -> str:
-    """Human-readable form of production ``index``, e.g. ``'3 stmts -> ε'``."""
+def production_text(index: int) -> str:
+    """Production ``index`` as written in the brief, e.g. ``'expr → expr + term'``."""
     lhs, rhs = PRODUCTIONS[index]
-    body = " ".join(rhs) if rhs else "ε"
-    return f"{index} {lhs} -> {body}"
+    body = " ".join(display(s) for s in rhs) if rhs else "ε"
+    return f"{lhs} → {body}"
+
+
+def format_production(index: int) -> str:
+    """Numbered form, e.g. ``'3 stmts → ε'``."""
+    return f"{index} {production_text(index)}"
