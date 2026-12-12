@@ -1,0 +1,13 @@
+# Phase 3 test 5: type errors
+analysis Types
+  load items from "items.csv" with (title text, price number, qty number, city text)
+  let avg = mean(items.title)
+  let label = "Total: " - 5
+  keep items where city > 3
+  plot bar items city by title
+  let n = count(items)
+  n = "many"
+  let k = count(items.qty)
+  if "a" < "b" then
+  done
+end
