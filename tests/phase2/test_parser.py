@@ -222,7 +222,8 @@ def test_window_parse_tab_for_a_correct_program():
     assert len(parse_tab.dataframe[0].value) == 130
     assert [s.value for s in parse_tab.success] == ["Parsing successful"]
     assert parse_tab.code[0].value.startswith("program\n  ANALYSIS (analysis)\n  ID (Edges)")
-    assert [s.value for s in problems_tab.success] == ["No lexical errors", "No syntax errors"]
+    # Phase 3 adds the checker and run lines after these two.
+    assert [s.value for s in problems_tab.success][:2] == ["No lexical errors", "No syntax errors"]
 
 
 def test_window_shows_the_syntax_error():
