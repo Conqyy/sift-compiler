@@ -144,25 +144,63 @@ SYMBOL_COLUMNS = ["expr", "term", "factor", "PLUS", "MINUS", "STAR", "SLASH",
 
 
 # --- Diagram ---------------------------------------------------------------
+#
+# Every GOTO transition is drawn as its own labelled arrow. Layout (a 100 x 72
+# drawing, positions chosen by hand):
+#   * middle row: the six states with "factor -> . ..." closure items
+#     (I0, I7, I8, I9, I10, I11), the sources of most transitions;
+#   * bottom row: the states they all lead to on factor / NUMLIT / STRLIT / ID
+#     (I3-I6), plus I15 and I16;
+#   * top rows: everything after expr, term or an operator.
+# Arrows are coloured by their symbol, so all arrows of one colour go to the
+# same state (for example every NUMLIT arrow ends in I4).
 
-# Box positions (left x, top y) in a 100 x 70 drawing, chosen by hand.
-LAYOUT = {
-    0: (1, 49),
-    1: (26, 68), 2: (26, 61), 3: (26, 54), 4: (26, 49.5), 5: (26, 45), 6: (26, 40.5), 7: (26, 34),
-    8: (53, 68), 9: (53, 54), 10: (53, 40), 11: (53, 30), 12: (53, 18),
-    13: (80, 68), 14: (80, 54), 15: (80, 40), 16: (80, 30), 17: (80, 18),
+LAYOUT = {  # state: (left x, top y, width)
+    0: (1, 47, 13), 7: (18, 47, 13), 8: (35, 47, 13), 9: (52, 47, 13),
+    10: (69, 47, 13), 11: (86, 47, 13),
+    3: (1, 13, 15), 4: (18, 13, 15), 5: (35, 13, 15), 6: (52, 13, 15),
+    15: (69, 13, 15), 16: (85, 13, 15),
+    1: (1, 61, 14), 13: (42, 61, 15), 14: (60, 61, 15), 2: (78, 61, 15),
+    12: (18, 71, 15), 17: (36, 71, 15),
 }
-BOX_W = 20.5
-LINE = 1.02
-
-# Transitions drawn as arrows: the one that first creates each state. Every
-# other transition is listed in blue ("also: ...") inside its box.
-ARROWS = {
-    (0, "expr"), (0, "term"), (0, "factor"), (0, "NUMLIT"), (0, "STRLIT"), (0, "ID"), (0, "LPAREN"),
-    (1, "PLUS"), (1, "MINUS"), (2, "STAR"), (2, "SLASH"), (7, "expr"),
-    (8, "term"), (9, "term"), (10, "factor"), (11, "factor"), (12, "RPAREN"),
+LINE = 1.0
+COLOURS = {
+    "expr": "#1d4ed8", "term": "#7c3aed", "factor": "#0f766e", "NUMLIT": "#c2410c",
+    "STRLIT": "#be185d", "ID": "#15803d", "LPAREN": "#92400e", "RPAREN": "#334155",
+    "PLUS": "#111827", "MINUS": "#111827", "STAR": "#4b5563", "SLASH": "#4b5563",
 }
-FOOTER_PER_LINE = 3
+# Optional per-arrow tweaks: (source side, fraction, target side, fraction, curve, label position)
+ROUTES = {
+    (0, "expr"): ("top", 0.3, "bottom", 0.3, 0, 0.5),
+    (0, "term"): ("top", 0.8, "bottom", 0.15, 0, 0.35),
+    (7, "term"): ("top", 0.85, "bottom", 0.35, 0, 0.55),
+    (7, "expr"): ("top", 0.5, "bottom", 0.5, 0, 0.5),
+    (0, "LPAREN"): ("right", 0.85, "left", 0.85, 0, 0.5),
+    (8, "LPAREN"): ("left", 0.85, "right", 0.85, 0, 0.5),
+    (9, "LPAREN"): ("bottom", 0.15, "bottom", 0.9, -0.25, 0.2),
+    (10, "LPAREN"): ("bottom", 0.15, "bottom", 0.75, -0.25, 0.15),
+    (11, "LPAREN"): ("bottom", 0.15, "bottom", 0.6, -0.25, 0.12),
+    (1, "PLUS"): ("right", 0.7, "top", 0.2, 0, 0.35),
+    (1, "MINUS"): ("right", 0.3, "top", 0.2, 0, 0.3),
+    (12, "PLUS"): ("bottom", 0.7, "top", 0.5, 0, 0.3),
+    (12, "MINUS"): ("bottom", 0.9, "top", 0.4, 0, 0.25),
+    (12, "RPAREN"): ("right", 0.5, "left", 0.5, 0, 0.5),
+    (8, "term"): ("top", 0.8, "bottom", 0.3, 0, 0.5),
+    (9, "term"): ("top", 0.8, "bottom", 0.3, 0, 0.7),
+    (13, "STAR"): ("bottom", 0.7, "top", 0.3, 0, 0.5),
+    (13, "SLASH"): ("bottom", 0.9, "top", 0.25, 0, 0.35),
+    (14, "STAR"): ("bottom", 0.5, "top", 0.55, 0, 0.5),
+    (14, "SLASH"): ("bottom", 0.8, "top", 0.45, 0, 0.45),
+    (2, "STAR"): ("bottom", 0.2, "top", 0.8, 0, 0.5),
+    (2, "SLASH"): ("bottom", 0.6, "top", 0.6, 0, 0.5),
+    (10, "factor"): ("bottom", 0.8, "top", 0.6, 0, 0.5),
+    (11, "factor"): ("bottom", 0.8, "top", 0.6, 0, 0.5),
+}
+# Into the bottom row: where each source leaves (fraction along its bottom edge)
+# and enters each target (fraction along the target's top edge).
+LEAF_EXIT = {"factor": 0.2, "NUMLIT": 0.4, "STRLIT": 0.6, "ID": 0.8}
+LEAF_ENTRY = {0: 0.1, 7: 0.26, 8: 0.42, 9: 0.58, 10: 0.74, 11: 0.9}
+LEAF_LABEL = {"factor": 0.14, "NUMLIT": 0.27, "STRLIT": 0.4, "ID": 0.53}  # staggered along the arrow
 
 
 def draw(path: Path) -> None:
@@ -172,78 +210,74 @@ def draw(path: Path) -> None:
     from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
     states, transitions = automaton()
-    ink, red, grey, blue = "#1f2937", "#b91c1c", "#f3f4f6", "#1d4ed8"
-    fig, ax = plt.subplots(figsize=(16.5, 11.7), dpi=150)
+    ink, grey = "#1f2937", "#f3f4f6"
+    fig, ax = plt.subplots(figsize=(16.5, 11.9), dpi=150)
+    fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
     ax.set_xlim(0, 101)
-    ax.set_ylim(8, 71)
+    ax.set_ylim(2.5, 72.5)
     ax.axis("off")
 
     boxes: dict[int, tuple[float, float, float, float]] = {}
     for i, items in enumerate(states):
-        x, top = LAYOUT[i]
-        footer = [(s, d) for (src, s), d in transitions.items() if src == i and (src, s) not in ARROWS]
-        footer_lines = [footer[k:k + FOOTER_PER_LINE] for k in range(0, len(footer), FOOTER_PER_LINE)]
-        lines = len(items) + 1 + len(footer_lines)
-        h = lines * LINE + 0.6
+        x, top, w = LAYOUT[i]
+        h = (len(items) + 1) * LINE + 0.5
         reduces = any(item_note(it) for it in items)
-        ax.add_patch(FancyBboxPatch((x, top - h), BOX_W, h, boxstyle="round,pad=0.15,rounding_size=0.6",
-                                    fc=grey if reduces else "white", ec=ink, lw=1.1))
-        ax.text(x + 0.6, top - 0.35, f"I{i}", fontsize=9.5, fontweight="bold", va="top", color=ink)
+        ax.add_patch(FancyBboxPatch((x, top - h), w, h, boxstyle="round,pad=0.12,rounding_size=0.5",
+                                    fc=grey if reduces else "white", ec=ink, lw=1.0, zorder=3))
+        ax.text(x + 0.5, top - 0.3, f"I{i}", fontsize=9.5, fontweight="bold", va="top", color=ink, zorder=4)
         kernel = kernel_of(i, states, transitions)
-        y = top - 0.35 - LINE
+        y = top - 0.3 - LINE
         for it in items:
             note = item_note(it)
-            text = item_text(it) + (f"   [{note}]" if note else "")
-            ax.text(x + 0.6, y, text, fontsize=7.6, va="top", family="DejaVu Sans Mono",
-                    color=red if note else ink, fontweight="bold" if it in kernel else "normal")
+            text = item_text(it) + (f"  [{note}]" if note else "")
+            ax.text(x + 0.5, y, text, fontsize=7.3, va="top", family="DejaVu Sans Mono", zorder=4,
+                    color="#b91c1c" if note else ink, fontweight="bold" if it in kernel else "normal")
             y -= LINE
-        for k, chunk in enumerate(footer_lines):
-            txt = ("also: " if k == 0 else "          ") + ", ".join(
-                f"{display(s)} → I{d}" for s, d in chunk)
-            ax.text(x + 0.6, y, txt, fontsize=7.4, va="top", color=blue, style="italic")
-            y -= LINE
-        boxes[i] = (x, top - h, BOX_W, h)
+        boxes[i] = (x, top - h, w, h)
 
-    def anchor(i, side, frac=0.5):
+    def point(i, side, frac):
         x, y0, w, h = boxes[i]
-        if side == "right":
-            return (x + w, y0 + h * frac)
-        if side == "left":
-            return (x, y0 + h * frac)
-        if side == "top":
-            return (x + w * frac, y0 + h)
-        return (x + w * frac, y0)
+        return {"top": (x + w * frac, y0 + h), "bottom": (x + w * frac, y0),
+                "left": (x, y0 + h * frac), "right": (x + w, y0 + h * frac)}[side]
 
-    def arrow(src, dst, sym, start, end, rad=0.0, label_at=0.5, dy=0.0):
-        a = FancyArrowPatch(start, end, arrowstyle="-|>", mutation_scale=11, lw=1.0, color=ink,
-                            connectionstyle=f"arc3,rad={rad}", shrinkA=0, shrinkB=1)
-        ax.add_patch(a)
+    def arrow(sym, start, end, rad=0.0, label_at=0.5):
+        colour = COLOURS[sym]
+        ax.add_patch(FancyArrowPatch(start, end, arrowstyle="-|>", mutation_scale=10, lw=1.0,
+                                     color=colour, connectionstyle=f"arc3,rad={rad}",
+                                     shrinkA=0, shrinkB=0.5, zorder=2))
+        if label_at is None:
+            return
         mx = start[0] + (end[0] - start[0]) * label_at
-        my = start[1] + (end[1] - start[1]) * label_at + dy
-        ax.text(mx, my, display(sym), fontsize=8.5, ha="center", va="center", color=blue,
-                fontweight="bold", bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none"))
+        my = start[1] + (end[1] - start[1]) * label_at
+        if rad:  # move the label onto the curve (arc3 bulges by rad * length at the middle)
+            dx, dy = end[0] - start[0], end[1] - start[1]
+            bulge = rad * 4 * label_at * (1 - label_at)
+            mx, my = mx + bulge * dy, my - bulge * dx
+        big = sym in ("PLUS", "MINUS", "STAR", "SLASH", "LPAREN", "RPAREN")
+        ax.text(mx, my, display(sym), fontsize=12 if big else 8.2, ha="center", va="center", color=colour,
+                fontweight="bold", zorder=5,
+                bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.9))
 
-    # I0 fans out to column 2.
-    fan = {"expr": 1, "term": 2, "factor": 3, "NUMLIT": 4, "STRLIT": 5, "ID": 6, "LPAREN": 7}
-    for k, (sym, dst) in enumerate(fan.items()):
-        arrow(0, dst, sym, anchor(0, "right", 0.95 - k * 0.13), anchor(dst, "left"), label_at=0.5)
-    arrow(1, 8, "PLUS", anchor(1, "right", 0.7), anchor(8, "left", 0.85))
-    arrow(1, 9, "MINUS", anchor(1, "right", 0.3), anchor(9, "left", 0.85), label_at=0.55)
-    arrow(2, 10, "STAR", anchor(2, "right", 0.6), anchor(10, "left", 0.85), label_at=0.55)
-    arrow(2, 11, "SLASH", anchor(2, "right", 0.3), anchor(11, "left", 0.85), label_at=0.45)
-    arrow(7, 12, "expr", anchor(7, "right", 0.3), anchor(12, "left", 0.6))
-    arrow(8, 13, "term", anchor(8, "right", 0.85), anchor(13, "left", 0.7))
-    arrow(9, 14, "term", anchor(9, "right", 0.85), anchor(14, "left", 0.7))
-    arrow(10, 15, "factor", anchor(10, "right", 0.85), anchor(15, "left"))
-    arrow(11, 16, "factor", anchor(11, "right", 0.85), anchor(16, "left"))
-    arrow(12, 17, "RPAREN", anchor(12, "right", 0.6), anchor(17, "left", 0.5))
+    for (src, sym), dst in transitions.items():
+        if (src, sym) in ROUTES:
+            s_side, s_frac, d_side, d_frac, rad, at = ROUTES[(src, sym)]
+            arrow(sym, point(src, s_side, s_frac), point(dst, d_side, d_frac), rad, at)
+        elif sym in LEAF_EXIT:   # down into the bottom row
+            arrow(sym, point(src, "bottom", LEAF_EXIT[sym]), point(dst, "top", LEAF_ENTRY[src]), 0, LEAF_LABEL[sym])
+        elif src == dst:         # I7 on '(' : a loop over the box
+            x, y0, w, h = boxes[src]
+            arrow(sym, (x + w * 0.55, y0 + h), (x + w * 0.85, y0 + h), -1.6, None)
+            ax.text(x + w * 0.7, y0 + h + 2.4, display(sym), fontsize=8.2, ha="center", va="center",
+                    color=COLOURS[sym], fontweight="bold", zorder=5)
+        else:
+            raise ValueError(f"no route for GOTO(I{src}, {sym})")
 
-    ax.text(0.5, 9.0,
-            "LR(0) automaton for S' → expr (productions 23–31 and 34), 18 states. Bold items are kernel "
-            "items; red items have the dot at the end ([reduce n] or [accept]); grey boxes are states "
-            "that reduce or accept.\nEach arrow is the GOTO transition that first creates a state. "
-            "Every other GOTO transition is listed in blue under \"also\" inside the box it leaves.",
-            fontsize=8.5, va="bottom", color=ink)
+    ax.text(1, 3.0,
+            "LR(0) automaton for S' → expr (productions 23–31 and 34): 18 states, 47 GOTO transitions, one "
+            "labelled arrow each. Bold items are kernel items; red items have the dot at the end ([reduce n] "
+            "or [accept]);\ngrey boxes are states that reduce or accept. Arrows are coloured by symbol, so every "
+            "arrow of one colour ends in the same state (factor → I3, NUMLIT → I4, STRLIT → I5, ID → I6, ( → I7).",
+            fontsize=8.3, va="bottom", color=ink)
     fig.savefig(path, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 

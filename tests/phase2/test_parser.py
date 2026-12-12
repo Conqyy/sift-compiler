@@ -238,3 +238,11 @@ def test_window_does_not_parse_after_lexical_errors():
     at = _window(lex_error.read_text(encoding="utf-8"))
     assert len(at.tabs[1].dataframe) == 0
     assert "did not run" in at.tabs[1].info[0].value
+
+
+def test_goto_diagram_draws_every_transition(tmp_path):
+    from sift.lr0_expr import draw
+    states, transitions = automaton()
+    assert len(transitions) == 47
+    draw(tmp_path / "goto.png")  # raises if any transition has no arrow
+    assert (tmp_path / "goto.png").stat().st_size > 50_000
