@@ -103,7 +103,7 @@ def test_correct_programs_are_accepted(name, steps):
 
 @pytest.mark.parametrize("name, message", [
     ("error_1_missing_where.sift", "Line 4: I expected where, but found score."),
-    ("error_2_missing_paren.sift", "Line 5: I expected ), but found show."),
+    ("error_2_missing_paren.sift", "Line 4: I expected ), but found show."),
 ])
 def test_error_programs_give_exact_messages(name, message):
     tree, trace, error = run(name)
@@ -122,17 +122,33 @@ def test_all_statements_program_uses_every_production():
     ("", "Line 1: I expected analysis, but found the end of the program."),
     ("show 1\n", "Line 1: I expected analysis, but found show."),
     ("analysis a\n  show 1\n",
-     "Line 2: I expected end, load, let, keep, sort, show, plot, if, then, otherwise, done, a name, "
-     "a comparison, +, -, *, / or ), but found the end of the program."),
-    ("analysis a\n  if 1 > 2\n    show 3\n  done\nend\n", "Line 3: I expected then, but found show."),
+     "Line 2: I expected end, load, let, keep, sort, show, plot, if, a name, +, -, * or /, "
+     "but found the end of the program."),
+    ("analysis a\n  if 1 > 2\n    show 3\n  done\nend\n",
+     "Line 2: I expected then, +, -, * or /, but found show."),
     ("analysis a\n  if 1 > 2 then\n    show 3\nend\n",
-     "Line 4: I expected load, let, keep, sort, show, plot, if, otherwise, done or a name, but found end."),
+     "Line 3: I expected load, let, keep, sort, show, plot, if, otherwise, done, a name, +, -, * or /, "
+     "but found end."),
+    ("analysis a keep t x > 1 end", "Line 1: I expected where, but found x."),
+    ("analysis a\n  Keep Students Score >= 60\nend\n", "Line 2: I expected where, but found Score."),
     ("analysis a\n  load t from x with (n text)\nend\n", "Line 2: I expected a text, but found x."),
     ("analysis a\n  plot pie t a by b\nend\n", "Line 2: I expected bar or line, but found pie."),
     ("analysis a\n  load t from \"f\" with (n int)\nend\n", "Line 2: I expected number or text, but found int."),
 ])
 def test_syntax_error_messages(source, message):
     assert run_source(source)[2] == message
+
+
+def test_expected_set_drops_slr_extras():
+    """SLR's raw error state would also list then, ')' and 'a comparison' here."""
+    from sift.parser import can_shift
+    from sift.slr_table_data import ACTION
+    tokens, _, _ = scan("analysis a show 1")
+    _, trace, error = parse(tokens)
+    raw = ACTION[int(trace[-1].stack.split()[-1])]
+    assert {"THEN", "RPAREN", "RELOP"} <= raw.keys()   # what plain SLR would report
+    assert "then" not in error and "comparison" not in error and ")" not in error
+    assert can_shift([0], "ANALYSIS") and not can_shift([0], "END")
 
 
 # --- Trace and tree ---------------------------------------------------------------
@@ -160,8 +176,9 @@ def test_sample_tree_root_and_nodes():
     assert tree.symbol == "program"
     assert [c.symbol for c in tree.children] == ["ANALYSIS", "ID", "stmts", "END"]
     assert tree.children[1].token.lexeme == "grades"  # names are lowercased by the scanner
+    assert tree.children[1].token.written == "Grades"  # ... but the tree shows them as typed
     lines = tree_lines(tree)
-    assert lines[:3] == ["program", "  ANALYSIS (analysis)", "  ID (grades)"]
+    assert lines[:3] == ["program", "  ANALYSIS (analysis)", "  ID (Grades)"]
     assert lines[-1] == "  END (end)"
     text = tree_text(tree)
     assert "ε" in text                       # the innermost stmts -> ε
@@ -204,7 +221,7 @@ def test_window_parse_tab_for_a_correct_program():
     assert len(parse_tab.dataframe) == 1
     assert len(parse_tab.dataframe[0].value) == 130
     assert [s.value for s in parse_tab.success] == ["Parsing successful"]
-    assert parse_tab.code[0].value.startswith("program\n  ANALYSIS (analysis)\n  ID (edges)")
+    assert parse_tab.code[0].value.startswith("program\n  ANALYSIS (analysis)\n  ID (Edges)")
     assert [s.value for s in problems_tab.success] == ["No lexical errors", "No syntax errors"]
 
 

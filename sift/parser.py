@@ -62,6 +62,7 @@ def parse(tokens: list[Token]) -> tuple[Node | None, list[TraceRow], str | None]
     nodes: list[Node] = []
     trace: list[TraceRow] = []
     pos = 0
+    before_token = list(states)  # the state stack when the current token was first seen
 
     while True:
         state = states[-1]
@@ -75,7 +76,7 @@ def parse(tokens: list[Token]) -> tuple[Node | None, list[TraceRow], str | None]
 
         if entry is None:                                   # error
             trace.append(TraceRow(step, stack_text, input_text, "error"))
-            return None, trace, syntax_error(state, tokens, pos)
+            return None, trace, syntax_error(before_token, tokens, pos)
 
         if entry == "acc":                                  # accept
             trace.append(TraceRow(step, stack_text, input_text, "accept"))
@@ -87,6 +88,7 @@ def parse(tokens: list[Token]) -> tuple[Node | None, list[TraceRow], str | None]
             nodes.append(Node(terminal, token=token))
             states.append(number)
             pos += 1
+            before_token = list(states)
         else:                                               # reduce
             lhs, rhs = PRODUCTIONS[number]
             trace.append(TraceRow(step, stack_text, input_text,
@@ -145,21 +147,47 @@ def join_or(words: list[str]) -> str:
     return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " or " + words[-1]
 
 
-def expected_terminals(state: int) -> list[str]:
-    """Terminals with a non-error ACTION in ``state``, in table order."""
-    return [t for t in TERMINAL_ORDER if t in ACTION[state]]
+def can_shift(states: list[int], terminal: str) -> bool:
+    """Would ``terminal`` be shifted (or accepted) from this state stack?
+
+    Runs the reduces the table asks for on a copy of the stack, then checks
+    for a shift. SLR reduces on all of FOLLOW(A), which can include
+    terminals that are not valid here; this check removes them.
+    """
+    stack = list(states)
+    while True:
+        entry = ACTION[stack[-1]].get(terminal)
+        if entry is None:
+            return False
+        if entry == "acc" or entry[0] == "s":
+            return True
+        lhs, rhs = PRODUCTIONS[int(entry[1:])]
+        if rhs:
+            del stack[-len(rhs):]
+        stack.append(GOTO[stack[-1]][lhs])
 
 
-def syntax_error(state: int, tokens: list[Token], pos: int) -> str:
-    """e.g. 'Line 4: I expected where, but found score.'"""
+def expected_terminals(states: list[int]) -> list[str]:
+    """Terminals that could come next, in table column order.
+
+    ``states`` is the stack as it was when the bad token was first looked at
+    (before any reduces it caused), so the list is the same for every
+    terminal the user could have typed at that point.
+    """
+    return [t for t in TERMINAL_ORDER if can_shift(states, t)]
+
+
+def syntax_error(states: list[int], tokens: list[Token], pos: int) -> str:
+    """e.g. 'Line 4: I expected where, but found score.'
+
+    The line is where the missing token should be: the line of the bad
+    token, or of the token before it when the bad token starts a new line
+    (a missing ')' at the end of line 4 is reported on line 4).
+    """
     token = tokens[pos]
-    expected = join_or([terminal_words(t) for t in expected_terminals(state)])
-    if token.type is TokenType.EOF:
-        found = "the end of the program"
-        line = tokens[pos - 1].line if pos > 0 else token.line
-    else:
-        found = token.lexeme
-        line = token.line
+    expected = join_or([terminal_words(t) for t in expected_terminals(states)])
+    found = "the end of the program" if token.type is TokenType.EOF else token.written
+    line = tokens[pos - 1].line if pos > 0 else token.line
     return f"Line {line}: I expected {expected}, but found {found}."
 
 
@@ -172,7 +200,7 @@ def leaf_text(node: Node) -> str:
     shown = display(node.symbol)
     if shown != node.symbol:                        # punctuation: the symbol says it all
         return f"'{shown}'"
-    return f"{node.symbol} ({node.token.lexeme})"
+    return f"{node.symbol} ({node.token.written})"
 
 
 def tree_lines(node: Node, depth: int = 0) -> list[str]:

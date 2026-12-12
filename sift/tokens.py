@@ -6,7 +6,7 @@ Every terminal of the grammar (see ``sift.grammar``) is a member of
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 
 
@@ -90,6 +90,13 @@ class Token:
     type: TokenType
     lexeme: str
     line: int
+    # The spelling as typed. Names and keywords are lowercased in ``lexeme``
+    # (Sift is case-insensitive); the parse tree and error messages show this.
+    text: str = field(default="", compare=False)
+
+    @property
+    def written(self) -> str:
+        return self.text or self.lexeme
 
     def __str__(self) -> str:
         """PDF format: <TYPE, line, lexeme>, e.g. <KEYWORD, 3, load>."""
