@@ -1,0 +1,17 @@
+# Phase 3 test 4: scope errors
+analysis Scopes
+  show total
+  load shop from "items.csv" with (title text, price number, qty number)
+  let total = count(shop)
+  let total = 0
+  let n = count(orders)
+  if total > 3 then
+    let bonus = 5
+    show "Bonus: " + bonus
+  done
+  show bonus
+  show profit
+  keep shop where colour == "red"
+  sort shop by name asc
+  load orders from "items.csv" with (title text, qty number)
+end

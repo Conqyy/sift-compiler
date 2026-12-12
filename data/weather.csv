@@ -1,0 +1,15 @@
+day,city,temp_c,rain_mm
+1,Riyadh,27,0
+1,Jeddah,30,0
+2,Riyadh,29,0
+2,Jeddah,31,0
+3,Jeddah,31,0
+4,Riyadh,30,1.2
+4,Jeddah,32,0
+5,Riyadh,28,0
+5,Jeddah,30,2.0
+6,Riyadh,32,0
+6,Jeddah,29,0
+7,Riyadh,33,0
+7,Jeddah,31,0
+3,Riyadh,31,4.5

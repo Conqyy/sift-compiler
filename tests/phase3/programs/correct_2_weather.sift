@@ -1,0 +1,28 @@
+# Phase 3 test 2: block scope, nested ifs, every aggregate, a text join, a line plot
+analysis Weather
+  load weather from "weather.csv" with (day number, city text, temp_c number, rain_mm number)
+  let days = count(weather)
+  keep weather where city == "Riyadh"
+  let avg = mean(weather.temp_c)
+  let hottest = max(weather.temp_c)
+  let coolest = min(weather.temp_c)
+  let rain = sum(weather.rain_mm)
+  let spread = hottest - coolest
+  show "Riyadh: " + count(weather) + " of " + days + " days"
+  show "Average temperature: " + avg
+  if avg > 25 then
+    let note = "warm"
+    if rain > 0 then
+      show "A " + note + " week with " + rain + " mm of rain"
+    otherwise
+      show "A " + note + " and dry week"
+    done
+  otherwise
+    let note = "cool"
+    show "A " + note + " week"
+  done
+  show "Range: " + coolest + " to " + hottest + " (" + spread + " degrees)"
+  sort weather by day asc
+  show weather
+  plot line weather temp_c by day
+end

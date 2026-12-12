@@ -1,0 +1,6 @@
+# Phase 2 test 5: the closing bracket of a function call is missing
+analysis Grades
+  load students from "students.csv" with (name text, score number)
+  let avg = mean(students.score
+  show avg
+end

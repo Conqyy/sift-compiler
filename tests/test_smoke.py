@@ -13,7 +13,7 @@ MODULES = [
     "sift.tokens",
     "sift.lexer",
     "sift.grammar",
-    "sift.slr_table",
+    "sift.slr_table", "sift.slr_table_data", "sift.first_follow", "sift.lr0_expr",
     "sift.parser",
     "sift.checker",
     "sift.codegen",
@@ -47,4 +47,4 @@ def test_app_launches():
 
     at = AppTest.from_file(str(ROOT / "app.py")).run()
     assert not at.exception
-    assert len(at.tabs) == 4
+    assert [t.label for t in at.tabs] == ["Tokens", "Parse", "Problems", "Python code", "Symbols"]

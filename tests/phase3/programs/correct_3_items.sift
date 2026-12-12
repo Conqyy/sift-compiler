@@ -1,0 +1,17 @@
+# Phase 3 test 3: keep with a column and a variable, a sort, a bar plot, an empty block
+analysis Shop
+  load items from "items.csv" with (title text, price number, qty number, city text)
+  let price = 0
+  let limit = 20
+  keep items where price >= limit   # price: a column of items (columns first); limit: a variable
+  keep items where city != "Dammam"
+  let stock = sum(items.qty)
+  show "Items at " + limit + " SAR or more: " + count(items)
+  if stock < 10 then
+  otherwise
+    show "Units in stock: " + stock
+  done
+  sort items by price desc
+  show items
+  plot bar items qty by title
+end

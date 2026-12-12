@@ -1,0 +1,6 @@
+# Phase 2 test 4: "where" is missing after the table name
+analysis Grades
+  load students from "students.csv" with (name text, score number)
+  keep students score >= 60
+  show students
+end

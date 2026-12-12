@@ -123,9 +123,9 @@ def scan(source: str) -> tuple[list[Token], dict[str, int], list[LexError]]:
                     f"name '{text}' is longer than {MAX_NAME_LENGTH} characters ({len(text)})",
                 ))
             elif name in KEYWORDS:
-                tokens.append(Token(KEYWORDS[name], name, line))
+                tokens.append(Token(KEYWORDS[name], name, line, text))
             else:
-                tokens.append(Token(TokenType.ID, name, line))
+                tokens.append(Token(TokenType.ID, name, line, text))
                 symbols.setdefault(name, line)
         elif kind == "NUMBER":
             tokens.append(Token(TokenType.NUMLIT, text, line))

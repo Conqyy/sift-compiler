@@ -229,8 +229,8 @@ def test_window_run_shows_tokens_and_no_problems():
     at.button[0].click().run()
     assert not at.exception
     assert at.metric[0].value == "83"
-    assert len(at.dataframe) == 2  # tokens + symbol table
-    assert [s.value for s in at.success] == ["No lexical errors"]
+    assert len(at.tabs[0].dataframe) == 2  # Tokens tab: tokens + symbol table
+    assert "No lexical errors" in [s.value for s in at.tabs[2].success]  # Problems tab
 
 
 def test_window_shows_lexical_errors():
