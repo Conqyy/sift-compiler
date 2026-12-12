@@ -64,22 +64,33 @@ than `+`.
 
 When ACTION[state, terminal] is empty:
 
-1. The **expected set** is every terminal with a non-empty ACTION in that state, in table column
-   order.
+1. The **expected set** is every terminal that could really come next. The parser remembers the
+   state stack from when the bad token was first looked at (before any reduces that token caused).
+   For each terminal, `can_shift` copies that stack and follows the table: reduce, reduce, …
+   until it reaches a shift or accept (keep the terminal) or an empty cell (drop it). The kept
+   terminals are listed in table column order.
 2. Each terminal is named for the user:
    - keywords in lowercase (`where`, `then`);
    - symbols as typed (`(`, `)`, `+`);
    - ID → "a name", NUMLIT → "a number", STRLIT → "a text", RELOP → "a comparison";
    - `$` → "the end of the program".
 3. The names are joined as "a, b or c".
-4. **Found** is the token's lexeme as written, or "the end of the program" at EOF.
-5. **Line** is the token's line. At EOF it is the line of the last real token.
+4. **Found** is the token as the user typed it (`Score`, not `score`), or "the end of the program"
+   at EOF.
+5. **Line** is where the missing token belongs: the line of the token before the bad one. A `)`
+   missing at the end of line 4 is reported on line 4, even though the parser only notices at
+   `show` on line 5.
 
-Result: `Line 4: I expected where, but found score.`
+Results:
+- `Line 4: I expected where, but found score.`
+- `Line 2: I expected then, +, -, * or /, but found show.`
 
-Because SLR may reduce on FOLLOW before it sees the error, the error can be found in a later state
-than you might expect. A missing `then` gives only "I expected then" because the condition was
-already reduced.
+**Why not just list the error state's ACTION row?** SLR reduces on all of FOLLOW(A). With
+`if 1 > 2` followed by `show`, the parser first reduces `2` up to `cond` (SHOW is in FOLLOW(cond))
+and only then hits the error in the state after `IF cond`, where THEN is the only entry. That would
+say only "I expected then", although `+ - * /` were also possible after `2`. The opposite also
+happens: the row of `factor → NUMLIT .` has `r29` on `)`, `then` and RELOP, which can't follow
+`show 1`. Replaying from the earlier stack gives the exact list.
 
 ## Ten viva questions
 

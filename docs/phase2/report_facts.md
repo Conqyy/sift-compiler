@@ -45,7 +45,7 @@ The grammar uses the scanner's `TokenType` names directly as terminals, so there
 | `.` (DOT) | DELIMITER: `.` | . |
 | `$` | EOF (added after the last token) | the end of the program |
 
-36 terminals (34 token types + `$`), 12 non-terminals plus S', 35 productions (0–34). Keyword terminals are written in capitals in the grammar; the scanner is case-insensitive and lowercases names.
+36 terminals (35 token types + `$`), 12 non-terminals plus S', 35 productions (0–34). Keyword terminals are written in capitals in the grammar; the scanner is case-insensitive and lowercases names.
 
 ## 2. FIRST and FOLLOW
 
@@ -80,7 +80,7 @@ So FOLLOW(expr) = FOLLOW(stmt) ∪ { THEN, RELOP, +, -, ) }.
 
 ## 3. Expression LR(0) automaton (18 states)
 
-Sub-grammar: S' → expr (numbered 0) and productions 23–31 and 34. Full step-by-step construction (kernel, closure and every GOTO for each state): `docs/phase2/lr0_expr.md`. Diagram: `docs/phase2/lr0_expr_goto.png` (one page; bold = kernel items, red = complete items, grey boxes = states that reduce or accept).
+Sub-grammar: S' → expr (numbered 0) and productions 23–31 and 34. Full step-by-step construction (kernel, closure and every GOTO for each state): `docs/phase2/lr0_expr.md`. Diagram: `docs/phase2/lr0_expr_goto.png` (one page; every one of the 47 GOTO transitions is its own labelled arrow, coloured by symbol; bold = kernel items, red = complete items, grey boxes = states that reduce or accept).
 
 The brief's "about 12 states" is the textbook grammar (E → E + T | T, T → T * F | F, F → ( E ) | id). Sift adds `-` and `/` (+4 states) and NUMLIT and STRLIT next to ID (+2 states): 12 + 4 + 2 = 18.
 
@@ -171,9 +171,9 @@ Alternative row of the same kind: I57 decides between `IF … THEN stmts DONE` (
 
 ## 5. The driver (`sift/parser.py`)
 
-The parser is a loop over the table, with two stacks that grow and shrink together: `states` (starting with state 0) and `nodes` (one parse-tree node per grammar symbol, so the trace's Stack column is the two interleaved, e.g. `0 ANALYSIS 2 ID 3`). Each step looks up ACTION[top state][current terminal]. A shift `sN` makes a leaf from the token, pushes it and state N, and moves to the next token. A reduce `rN` pops |rhs| nodes and states, makes a node for the left side with the popped nodes as children (for production 3 the node gets a single ε child), and pushes it with GOTO[new top][lhs]. `acc` ends with the `program` node as the tree. An empty cell stops at the first syntax error: the message lists every terminal that has a non-empty ACTION in that state (in table column order), keywords in lowercase, symbols as typed, ID as "a name", NUMLIT "a number", STRLIT "a text", RELOP "a comparison", and the found token's lexeme (or "the end of the program"). If the scanner reports errors, the parser does not run.
+The parser is a loop over the table, with two stacks that grow and shrink together: `states` (starting with state 0) and `nodes` (one parse-tree node per grammar symbol, so the trace's Stack column is the two interleaved, e.g. `0 ANALYSIS 2 ID 3`). Each step looks up ACTION[top state][current terminal]. A shift `sN` makes a leaf from the token, pushes it and state N, and moves to the next token. A reduce `rN` pops |rhs| nodes and states, makes a node for the left side with the popped nodes as children (for production 3 the node gets a single ε child), and pushes it with GOTO[new top][lhs]. `acc` ends with the `program` node as the tree. An empty cell stops at the first syntax error. The message lists the terminals that could really come next: for each terminal, `can_shift` replays the table's reduces on a copy of the stack as it was when the bad token was first seen, and keeps the terminal if it ends in a shift or accept (this removes terminals that SLR's reduce-on-FOLLOW would otherwise add). They are shown in table column order, keywords in lowercase, symbols as typed, ID as "a name", NUMLIT "a number", STRLIT "a text", RELOP "a comparison"; the found token is shown as the user typed it (or "the end of the program"), and the line is where the missing token belongs (the line of the token before the bad one). If the scanner reports errors, the parser does not run.
 
-Main loop (38 lines, docstring and blank lines removed):
+Main loop (40 lines, docstring and blank lines removed):
 
 ```python
 def parse(tokens: list[Token]) -> tuple[Node | None, list[TraceRow], str | None]:
@@ -181,6 +181,7 @@ def parse(tokens: list[Token]) -> tuple[Node | None, list[TraceRow], str | None]
     nodes: list[Node] = []
     trace: list[TraceRow] = []
     pos = 0
+    before_token = list(states)  # the state stack when the current token was first seen
     while True:
         state = states[-1]
         token = tokens[pos]
@@ -191,7 +192,7 @@ def parse(tokens: list[Token]) -> tuple[Node | None, list[TraceRow], str | None]
         input_text = input_string(tokens, pos)
         if entry is None:                                   # error
             trace.append(TraceRow(step, stack_text, input_text, "error"))
-            return None, trace, syntax_error(state, tokens, pos)
+            return None, trace, syntax_error(before_token, tokens, pos)
         if entry == "acc":                                  # accept
             trace.append(TraceRow(step, stack_text, input_text, "accept"))
             return nodes[0], trace, None
@@ -201,6 +202,7 @@ def parse(tokens: list[Token]) -> tuple[Node | None, list[TraceRow], str | None]
             nodes.append(Node(terminal, token=token))
             states.append(number)
             pos += 1
+            before_token = list(states)
         else:                                               # reduce
             lhs, rhs = PRODUCTIONS[number]
             trace.append(TraceRow(step, stack_text, input_text,
@@ -306,7 +308,7 @@ Full tree (177 lines):
 ```
 program
   ANALYSIS (analysis)
-  ID (grades)
+  ID (Grades)
   stmts
     stmts
       stmts
@@ -591,7 +593,7 @@ Result: rejected after 26 steps: `Line 4: I expected where, but found score.` (2
 
 ### Test 5: `tests/phase2/programs/error_2_missing_paren.sift`
 
-Purpose: Syntax error of a different kind: the closing bracket of a function call is missing. The error is reported where it is detected, at the first token of the next line.
+Purpose: Syntax error of a different kind: the closing bracket of a function call is missing at the end of line 4. The parser notices at `show` on line 5, but reports line 4, where the bracket belongs.
 
 ```text
 # Phase 2 test 5: the closing bracket of a function call is missing
@@ -602,7 +604,7 @@ analysis Grades
 end
 ```
 
-Result: rejected after 32 steps: `Line 5: I expected ), but found show.` (25 tokens, no lexical errors).
+Result: rejected after 32 steps: `Line 4: I expected ), but found show.` (25 tokens, no lexical errors).
 
 ## 9. Screenshots (`docs/phase2/screenshots/`, 800 × 945, browser spell-check off)
 
@@ -613,29 +615,28 @@ Result: rejected after 32 steps: `Line 5: I expected ), but found show.` (25 tok
 | `p2_test2.jpg` | Test 2 (all statements): Parse tab, trace and Parsing successful. |
 | `p2_test3.jpg` | Test 3 (edge cases): Parse tab, trace starting with the nested brackets, Parsing successful. |
 | `p2_test4.jpg` | Test 4 (missing where): Problems tab, No lexical errors and "Line 4: I expected where, but found score." |
-| `p2_test5.jpg` | Test 5 (missing bracket): Problems tab, No lexical errors and "Line 5: I expected ), but found show." |
+| `p2_test5.jpg` | Test 5 (missing bracket): Problems tab, No lexical errors and "Line 4: I expected ), but found show." |
 
 ## 10. Tests
 
-`python -m pytest -q` → **83 passed in 1.18s**
+`python -m pytest -q` → **87 passed in 1.70s**
 
 | File | Tests |
 |---|---|
 | `tests/phase1/test_lexer.py` | 40 |
-| `tests/phase2/test_parser.py` | 28 |
+| `tests/phase2/test_parser.py` | 32 |
 | `tests/test_smoke.py` | 15 |
 
 Phase 2 tests cover: FOLLOW sets equal to the brief, FIRST sets, 18 expression states, 83 states and 0 conflicts, the stored table equal to a fresh build, the table notation, the three correct programs (accepted, exact step counts), the two error programs (exact messages), every production used by test 2, eight more exact error messages, the tiny program's trace and precedence, the cut Input column, the sample tree's root and nodes, left associativity, the command-line tool, and three window tests (Parse tab for a correct program, the syntax error in Problems and Parse, no parsing after lexical errors).
 
 ## 11. Differences from the brief and things to double-check
 
-1. **Missing `then` gives a one-item expected list.** The brief's example is "Line 6: I expected then, +, -, * or /, but found show." Our parser says `Line 3: I expected then, but found show.` for `if 1 > 2` / `show 3`. Reason: in the state after `expr RELOP expr`, SHOW is in FOLLOW(cond), so SLR reduces to `cond` first and only then finds no entry for SHOW in the state after `IF cond`, where THEN is the only valid terminal. This is how SLR(1) behaves; the brief's list would come from detecting the error before reducing.
-2. **SLR expected lists can be wider than what is actually valid.** For `analysis a` / `show 1` with no `end`, the error is found in `factor → NUMLIT .`, whose row has `r29` on all of FOLLOW(factor), so the message lists `then`, `a comparison` and `)` too: "Line 2: I expected end, load, let, keep, sort, show, plot, if, then, otherwise, done, a name, a comparison, +, -, *, / or ), but found the end of the program." The brief defines the expected set as the non-error ACTION entries of the error state, which is what we do.
-3. **Expression automaton has 18 states, not about 12** (see section 3 for why).
-4. **Error line for a missing token is the line of the next token.** Test 5's bracket is missing on line 4, but the message says line 5, because the parser only knows something is wrong when it sees `show`. At the end of the input the line of the last real token is used.
-5. **Names are lowercased by the scanner** (Phase 1 rule), so the tree shows `ID (grades)` for `Grades`.
+1. **Expected set.** The brief defines it as the terminals with a non-error ACTION in the error state. With plain SLR that state is often reached only after reduces on FOLLOW, so a missing `then` would give just "I expected then" and some messages would list terminals that cannot come next. We compute the set from the stack as it was when the bad token was first seen, keeping each terminal the table would really shift there (`can_shift`). This gives the brief's own example: `if 1 > 2` / `show 3` → "Line 2: I expected then, +, -, * or /, but found show." For the five test programs the messages are the same either way.
+2. **Line number** is where the missing token belongs: the line of the last token before the bad one. Test 5's bracket is missing at the end of line 4, so the message says line 4 although `show` is on line 5. When both are on the same line (test 4) this is simply that line.
+3. **Names as typed.** The scanner still lowercases names and keywords in the token's lexeme (Sift is case-insensitive, and the Tokens tab and symbol table are unchanged from Phase 1), but each token also keeps its spelling, which the tree (`ID (Grades)`) and error messages (`but found Score`) show.
+4. **Expression automaton has 18 states**, as the brief says; its "about 12" is the textbook grammar (section 3).
+5. **Diagram** is drawn with matplotlib because Graphviz is not installed; all 47 transitions are arrows. `python -m sift.lr0_expr` redraws it.
 6. **Error program choice:** error 2 is a missing closing bracket (the brief allows then, done or `)`).
 7. **The Parse tab also shows the syntax error** (red box under the trace) besides the Problems tab.
-8. **Trace Input column** shows 6 terminals then `… $` to fit the window; the full input is never needed because the next terminal is always the first one shown.
-9. Graphviz is not installed, so the GOTO diagram is drawn with matplotlib (`python -m sift.lr0_expr`). To keep it readable, each arrow is the transition that first creates a state; the other transitions are listed in blue inside the box they leave (the full list is also in `lr0_expr.md`).
-10. Double-check before submitting: the state numbers quoted in the report (I3, I4, I25, I57) match `action_goto.md`, and screenshots are the current window.
+8. **Trace Input column** shows 6 terminals then `… $` to fit the window.
+9. Double-check before submitting: the state numbers quoted in the report (I3, I4, I25, I57) match `action_goto.md`, and the screenshots are the current window.

@@ -106,7 +106,7 @@ packages in `requirements.txt`.
 - [x] Driver with trace and tree
 - [x] Syntax errors
 - [x] 5 tests
-- [ ] Report
+- [x] Report (draft: `docs/phase2/report.md`)
 
 ### Phase 3
 - [ ] Scopes
