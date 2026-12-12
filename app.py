@@ -170,14 +170,16 @@ with code_tab:
     elif outcome.python is None:
         st.info(f"No Python code: the run stopped at {stopped} (see Problems)")
     else:
-        st.code(outcome.python, language="python")
+        st.code(outcome.python, language="python", wrap_lines=True)
 
 with symbols_tab:
     if outcome is None or outcome.check is None:
         st.info("Press Run to check the program" if outcome is None else
                 f"The checker did not run: the run stopped at {stopped} (see Problems)")
     else:
-        st.dataframe(pd.DataFrame(outcome.check.table.rows()), hide_index=True, width="stretch")
+        rows = outcome.check.table.rows()
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
+                     height=35 * (len(rows) + 1) + 3)        # tall enough for every entry
         st.caption(
             "Lookup: a table or variable is looked up in the innermost open block first, "
             "then global. In keep t where …, t's columns come first, then the variables. "
